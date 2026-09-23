@@ -28,6 +28,11 @@ state estimator whose uncertainty is explicit. Querying the servos during
 active hold is unsafe under the current protocol because `CMD 0x02` releases
 torque.
 
+The reference `RobotControl-master` source confirms that the UBT protocol has a
+position reply (`getPos`) and that its safe wrapper queries then immediately
+relocks with a move command. The characterization firmware now exposes this as
+`q <id>`, but only after an explicit limp command and with the robot supported.
+
 ### 2. The actuator model is not the physical actuator
 
 The simulator uses a 20 Hz controller and a nominal 5.29 rad/s rate limit.

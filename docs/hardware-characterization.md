@@ -19,11 +19,14 @@ i                         print one IMU snapshot
 v                         start 20 Hz CSV telemetry
 x                         stop CSV telemetry
 m <id> <deg> <duration>   command one servo step, for example: m 8 62 1000
+q <id>                    query one actual servo position after `l`
 ```
 
 The `l` command is the only command that sends `CMD 0x02`. Never type `l`
 during a standing capture. The CSV `cmd_*` fields are target commands only;
-they are not encoder measurements. The firmware echoes received characters;
+they are not encoder measurements. Use `l`, support the robot, then `q <id>` to
+read one servo's actual reported position; the firmware immediately re-locks
+that servo. The firmware echoes received characters;
 if characters still appear only after Enter, disable any serial-monitor
 `send_on_enter` input filter so the monitor sends keystrokes immediately.
 

@@ -57,6 +57,49 @@ void send_move(uint8_t id, uint8_t degrees, uint16_t duration_ms) {
   delayMicroseconds(600);
 }
 
+int16_t query_position(uint8_t id) {
+  while (Serial2.available()) Serial2.read();
+  uint8_t packet[10];
+  build_packet(packet, id, 0x02, 0, 0, 0, 0);
+  Serial2.write(packet, sizeof(packet));
+  Serial2.flush();
+
+  uint8_t buffer[24] = {};
+  uint8_t length = 0;
+  uint32_t start = millis();
+  while (millis() - start < 10 && length < sizeof(buffer)) {
+    while (Serial2.available() && length < sizeof(buffer)) {
+      buffer[length++] = static_cast<uint8_t>(Serial2.read());
+    }
+    delayMicroseconds(100);
+  }
+  for (int index = 0; index + 9 < length; ++index) {
+    if (buffer[index] != 0xFA || buffer[index + 1] != 0xAF ||
+        buffer[index + 2] != id || buffer[index + 9] != 0xED ||
+        buffer[index + 3] == 0x02) {
+      continue;
+    }
+    uint8_t sum = 0;
+    for (int offset = 2; offset <= 7; ++offset) sum += buffer[index + offset];
+    if (buffer[index + 8] == sum) return buffer[index + 7];
+  }
+  return -1;
+}
+
+void query_and_relock(uint8_t id) {
+  if (mode != LIMP) {
+    Serial.println(F("# query denied; type l first, then keep the robot supported"));
+    return;
+  }
+  int16_t position = query_position(id);
+  if (position < 0) {
+    Serial.printf("# query_failed id=%u\n", id);
+    return;
+  }
+  send_move(id, static_cast<uint8_t>(position), 0);
+  Serial.printf("# position id=%u actual_deg=%d relocked=1\n", id, position);
+}
+
 void move_all(const uint8_t pose[17], uint16_t duration_ms) {
   for (uint8_t id = 1; id <= 16; ++id) {
     send_move(id, pose[id], duration_ms);
@@ -199,6 +242,13 @@ void handle_line(String input) {
     release_all();
   } else if (command == 'i' || command == 'I') {
     print_snapshot();
+  } else if (command == 'q' || command == 'Q') {
+    int id = 0;
+    if (sscanf(input.c_str() + 1, "%d", &id) == 1 && id >= 1 && id <= 16) {
+      query_and_relock(static_cast<uint8_t>(id));
+    } else {
+      Serial.println(F("# usage: q <servo_id 1..16> (only after l)"));
+    }
   } else if (command == 'v' || command == 'V') {
     telemetry = true;
     print_csv_header();
@@ -221,7 +271,7 @@ void handle_line(String input) {
       Serial.println(F("# usage: m <servo_id 1..16> <degrees 10..230> <duration_ms 20..5000>"));
     }
   } else {
-    Serial.println(F("# commands: s=stand,l=limp,i=IMU,v=start CSV,x=stop CSV,m id deg ms"));
+    Serial.println(F("# commands: s=stand,l=limp,i=IMU,q id=query after limp,v=start CSV,x=stop CSV,m id deg ms"));
   }
 }
 
