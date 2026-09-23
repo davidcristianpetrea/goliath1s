@@ -31,7 +31,7 @@ torque.
 The reference `RobotControl-master` source confirms that the UBT protocol has a
 position reply (`getPos`) and that its safe wrapper queries then immediately
 relocks with a move command. The characterization firmware now exposes this as
-`q <id>`, but only after an explicit limp command and with the robot supported.
+`q <id>`, but only in limp/manual mode with the robot supported.
 
 ### 2. The actuator model is not the physical actuator
 

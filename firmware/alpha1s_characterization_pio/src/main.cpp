@@ -87,8 +87,8 @@ int16_t query_position(uint8_t id) {
 }
 
 void query_and_relock(uint8_t id) {
-  if (mode != LIMP) {
-    Serial.println(F("# query denied; type l first, then keep the robot supported"));
+  if (mode == STAND_HOLD) {
+    Serial.println(F("# query denied during stand hold; use manual mode with support"));
     return;
   }
   int16_t position = query_position(id);
@@ -247,7 +247,7 @@ void handle_line(String input) {
     if (sscanf(input.c_str() + 1, "%d", &id) == 1 && id >= 1 && id <= 16) {
       query_and_relock(static_cast<uint8_t>(id));
     } else {
-      Serial.println(F("# usage: q <servo_id 1..16> (only after l)"));
+      Serial.println(F("# usage: q <servo_id 1..16> (limp or manual mode only)"));
     }
   } else if (command == 'v' || command == 'V') {
     telemetry = true;
