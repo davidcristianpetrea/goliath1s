@@ -23,7 +23,9 @@ m <id> <deg> <duration>   command one servo step, for example: m 8 62 1000
 
 The `l` command is the only command that sends `CMD 0x02`. Never type `l`
 during a standing capture. The CSV `cmd_*` fields are target commands only;
-they are not encoder measurements.
+they are not encoder measurements. The firmware echoes received characters;
+if characters still appear only after Enter, disable any serial-monitor
+`send_on_enter` input filter so the monitor sends keystrokes immediately.
 
 ## Required log format
 

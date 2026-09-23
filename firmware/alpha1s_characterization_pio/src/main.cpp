@@ -243,6 +243,7 @@ void loop() {
       line = "";
     } else if (line.length() < 96) {
       line += character;
+      Serial.write(character);
     }
   }
 
