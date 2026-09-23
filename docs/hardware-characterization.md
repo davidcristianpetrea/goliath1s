@@ -35,7 +35,8 @@ time_s,mode,roll_deg,pitch_deg,gyro_roll_dps,gyro_pitch_dps,
 cmd_1,...,cmd_16
 ```
 
-`mode` must be one of `limp`, `stand`, `balance`, or `push`. Commands are the
+`mode` must be one of `limp`, `stand`, or `manual` for this firmware. (`balance`
+and `push` are reserved for production-controller captures.) Commands are the
 targets sent to the servos, in servo-ID order. Do not infer measured joint
 angles from these columns; they are command telemetry only.
 

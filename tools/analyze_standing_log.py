@@ -13,7 +13,10 @@ from pathlib import Path
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("log", type=Path)
-    parser.add_argument("--mode", choices=("stand", "balance", "push"))
+    parser.add_argument(
+        "--mode",
+        choices=("limp", "stand", "balance", "push", "manual"),
+    )
     return parser.parse_args()
 
 

@@ -26,9 +26,9 @@ python tools\check_policy_contract.py `
   --weights C:\Users\dvdga\.gemini\antigravity\scratch\alpha1s\firmware\alpha1s_standing_pio\src\policy_weights.h
 ```
 
-The checker is deliberately offline. It validates dimensions, exported C
-arrays, and the observation/action contract; it does not flash hardware or
-edit the external workspace.
+The checker is deliberately offline. It validates checkpoint/header dimensions
+and exported C array values; it does not validate semantic observation ordering
+or action signs, flash hardware, or edit the external workspace.
 
 Analyze a captured telemetry CSV after a standing run:
 

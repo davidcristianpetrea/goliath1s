@@ -83,20 +83,25 @@ bool write_register(uint8_t reg, uint8_t value) {
   return Wire.endTransmission(true) == 0;
 }
 
+int16_t read_signed_word() {
+  return static_cast<int16_t>((static_cast<uint16_t>(Wire.read()) << 8)
+                              | static_cast<uint16_t>(Wire.read()));
+}
+
 bool read_mpu() {
   Wire.beginTransmission(mpu_addr);
   Wire.write(0x3B);
   if (Wire.endTransmission(false) != 0) return false;
   if (Wire.requestFrom(mpu_addr, static_cast<uint8_t>(14), true) != 14) return false;
 
-  int16_t ax_raw = (Wire.read() << 8) | Wire.read();
-  int16_t ay_raw = (Wire.read() << 8) | Wire.read();
-  int16_t az_raw = (Wire.read() << 8) | Wire.read();
+  int16_t ax_raw = read_signed_word();
+  int16_t ay_raw = read_signed_word();
+  int16_t az_raw = read_signed_word();
   Wire.read();
   Wire.read();
-  int16_t gx_raw = (Wire.read() << 8) | Wire.read();
-  int16_t gy_raw = (Wire.read() << 8) | Wire.read();
-  int16_t gz_raw = (Wire.read() << 8) | Wire.read();
+  int16_t gx_raw = read_signed_word();
+  int16_t gy_raw = read_signed_word();
+  int16_t gz_raw = read_signed_word();
 
   float ax = static_cast<float>(ax_raw) / 8192.0f;
   float ay = static_cast<float>(ay_raw) / 8192.0f;
@@ -125,9 +130,9 @@ void calibrate_imu() {
     Wire.write(0x43);
     if (Wire.endTransmission(false) == 0 &&
         Wire.requestFrom(mpu_addr, static_cast<uint8_t>(6), true) == 6) {
-      sums[0] += static_cast<float>((Wire.read() << 8) | Wire.read()) / 65.5f;
-      sums[1] += static_cast<float>((Wire.read() << 8) | Wire.read()) / 65.5f;
-      sums[2] += static_cast<float>((Wire.read() << 8) | Wire.read()) / 65.5f;
+      sums[0] += static_cast<float>(read_signed_word()) / 65.5f;
+      sums[1] += static_cast<float>(read_signed_word()) / 65.5f;
+      sums[2] += static_cast<float>(read_signed_word()) / 65.5f;
     }
     delay(10);
   }
@@ -223,9 +228,9 @@ void handle_line(String input) {
 void setup() {
   Serial.begin(115200);
   Serial2.begin(SERVO_BAUD, SERIAL_8N1, SERVO_RX_PIN, SERVO_TX_PIN);
-  for (uint8_t id = 1; id <= 16; ++id) command_deg[id] = STAND[id];
   init_imu();
-  Serial.println(F("# Alpha 1S characterization firmware; no CMD 0x02 queries"));
+  if (!mpu_ok) Serial.println(F("# imu=offline; attitude fields are invalid"));
+  Serial.println(F("# Alpha 1S characterization firmware; no CMD 0x02 during telemetry"));
   Serial.println(F("# keep robot tethered; CSV commands are targets, not measured angles"));
   last_sample_ms = millis();
 }

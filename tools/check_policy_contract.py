@@ -28,9 +28,11 @@ def load_checkpoint(path: Path) -> dict:
     if not path.is_file():
         raise SystemExit(f"Checkpoint not found: {path}")
     try:
-        return torch.load(path, map_location="cpu", weights_only=False)
-    except TypeError:
-        return torch.load(path, map_location="cpu")
+        return torch.load(path, map_location="cpu", weights_only=True)
+    except TypeError as exc:
+        raise SystemExit(
+            "This checker requires a PyTorch version supporting weights_only=True"
+        ) from exc
 
 
 def tensor_shape(state: dict, key: str) -> tuple[int, ...]:
