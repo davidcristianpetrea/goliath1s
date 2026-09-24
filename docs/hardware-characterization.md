@@ -20,6 +20,7 @@ v                         start 20 Hz CSV telemetry
 x                         stop CSV telemetry
 m <id> <deg> <duration>   command one servo step, for example: m 8 62 1000
 q <id>                    query one actual servo position in limp/manual mode
+a                         run guarded automatic six-joint small-step test
 ```
 
 The `l` command is the only command that sends `CMD 0x02`. Never type `l`
@@ -28,6 +29,32 @@ they are not encoder measurements. In limp or manual mode, support the robot
 and use `q <id>` to read one servo's actual reported position; the firmware
 immediately re-locks that servo. Never query during stand hold. The firmware
 echoes received characters;
+
+## Automatic response test
+
+With the robot fully supported and in limp/manual mode, type:
+
+```text
+a
+```
+
+The firmware tests only IDs 8, 9, 10, 13, 14, and 15. These are the six
+leg-pitch joints used first for balance characterization. For each joint it
+commands `standing - 3°`, `standing + 3°`, and `standing`, waits for the
+motion, queries the actual position, and immediately re-locks that servo. It
+never sweeps the full electrical range and never moves two joints at once, so
+the test does not intentionally fold limbs into one another.
+
+The output lines have this form:
+
+```text
+# auto_position id=8 target_deg=57 actual_deg=58 error_deg=1 relocked=1
+```
+
+Type `l` to abort. Keep the robot supported for the entire sequence. If any
+query fails, the sequence stops and leaves the robot supported/limp. The
+datasheet ranges in `RobotControl-master\info` are not used as automatic
+motion limits because they do not describe whole-robot collision geometry.
 if characters still appear only after Enter, disable any serial-monitor
 `send_on_enter` input filter so the monitor sends keystrokes immediately.
 

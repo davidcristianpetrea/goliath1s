@@ -71,6 +71,12 @@ Python and C.
 The exported header has the expected 56-input/16-output architecture, but
 architecture agreement alone does not establish semantic agreement.
 
+The `RobotControl-master\info` materials list broad per-servo travel ranges,
+including ranges beyond the current 10-230 degree software guard. Those are
+not safe whole-robot limits: they do not encode collisions between arms,
+thighs, shins, feet, wiring, or the floor. The characterization workflow must
+use conservative joint-local steps first.
+
 ## Training decisions that should be revisited
 
 The balance environment is a useful first approximation, but it rewards a

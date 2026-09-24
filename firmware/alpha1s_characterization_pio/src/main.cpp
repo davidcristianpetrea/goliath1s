@@ -19,7 +19,7 @@ static const uint8_t STAND[17] = {
     0, 90, 28, 35, 90, 152, 145, 90, 60, 75, 109, 89, 89, 120, 105, 70, 90
 };
 
-enum Mode : uint8_t { LIMP, STAND_HOLD, MANUAL_STEP };
+enum Mode : uint8_t { LIMP, STAND_HOLD, MANUAL_STEP, AUTO_STEP };
 Mode mode = LIMP;
 bool telemetry = false;
 bool mpu_ok = false;
@@ -32,6 +32,12 @@ uint8_t command_deg[17] = {};
 uint32_t last_sample_ms = 0;
 uint32_t last_csv_ms = 0;
 String line;
+static const uint8_t TEST_JOINTS[] = {8, 9, 10, 13, 14, 15};
+static const int8_t TEST_OFFSETS[] = {-3, 3, 0};
+uint8_t auto_joint_index = 0;
+uint8_t auto_offset_index = 0;
+uint8_t auto_phase = 0;
+uint32_t auto_deadline_ms = 0;
 
 void build_packet(uint8_t *packet, uint8_t id, uint8_t cmd, uint8_t d0,
                   uint8_t d1, uint8_t d2, uint8_t d3) {
@@ -98,6 +104,64 @@ void query_and_relock(uint8_t id) {
   }
   send_move(id, static_cast<uint8_t>(position), 0);
   Serial.printf("# position id=%u actual_deg=%d relocked=1\n", id, position);
+}
+
+void stop_auto_test(const __FlashStringHelper *reason) {
+  mode = LIMP;
+  auto_phase = 0;
+  Serial.print(F("# auto_test_stopped: "));
+  Serial.println(reason);
+}
+
+void start_auto_test() {
+  if (mode == STAND_HOLD) {
+    Serial.println(F("# auto_test_denied; type l first and support the robot"));
+    return;
+  }
+  mode = AUTO_STEP;
+  auto_joint_index = 0;
+  auto_offset_index = 0;
+  auto_phase = 0;
+  auto_deadline_ms = millis();
+  Serial.println(F("# auto_test_started; six leg pitch joints, offsets -3,+3,0 deg"));
+  Serial.println(F("# keep both legs and torso supported; type l to abort"));
+}
+
+void update_auto_test(uint32_t now_ms) {
+  if (mode != AUTO_STEP || now_ms < auto_deadline_ms) return;
+  if (auto_joint_index >= sizeof(TEST_JOINTS)) {
+    mode = LIMP;
+    Serial.println(F("# auto_test_complete; robot remains supported/limp"));
+    return;
+  }
+
+  uint8_t id = TEST_JOINTS[auto_joint_index];
+  int target = static_cast<int>(STAND[id]) + TEST_OFFSETS[auto_offset_index];
+  if (auto_phase == 0) {
+    send_move(id, static_cast<uint8_t>(target), 700);
+    Serial.printf("# auto_step id=%u target_deg=%d offset_deg=%d\n",
+                  id, target, TEST_OFFSETS[auto_offset_index]);
+    auto_phase = 1;
+    auto_deadline_ms = now_ms + 900;
+    return;
+  }
+
+  int16_t actual = query_position(id);
+  if (actual < 0) {
+    Serial.printf("# auto_query_failed id=%u; aborting\n", id);
+    stop_auto_test(F("servo query failed"));
+    return;
+  }
+  send_move(id, static_cast<uint8_t>(actual), 0);
+  Serial.printf("# auto_position id=%u target_deg=%d actual_deg=%d error_deg=%d relocked=1\n",
+                id, target, actual, actual - target);
+  auto_phase = 0;
+  ++auto_offset_index;
+  if (auto_offset_index >= sizeof(TEST_OFFSETS)) {
+    auto_offset_index = 0;
+    ++auto_joint_index;
+  }
+  auto_deadline_ms = now_ms + 500;
 }
 
 void move_all(const uint8_t pose[17], uint16_t duration_ms) {
@@ -249,6 +313,8 @@ void handle_line(String input) {
     } else {
       Serial.println(F("# usage: q <servo_id 1..16> (limp or manual mode only)"));
     }
+  } else if (command == 'a' || command == 'A') {
+    start_auto_test();
   } else if (command == 'v' || command == 'V') {
     telemetry = true;
     print_csv_header();
@@ -271,7 +337,7 @@ void handle_line(String input) {
       Serial.println(F("# usage: m <servo_id 1..16> <degrees 10..230> <duration_ms 20..5000>"));
     }
   } else {
-    Serial.println(F("# commands: s=stand,l=limp,i=IMU,q id=query after limp,v=start CSV,x=stop CSV,m id deg ms"));
+    Serial.println(F("# commands: s=stand,l=limp,i=IMU,q id=query,a=auto leg test,v=start CSV,x=stop CSV,m id deg ms"));
   }
 }
 
@@ -306,5 +372,6 @@ void loop() {
     last_csv_ms = now;
     print_csv_row();
   }
+  update_auto_test(now);
   delay(1);
 }
