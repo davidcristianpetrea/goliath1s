@@ -36,7 +36,21 @@ Analyze a captured telemetry CSV after a standing run:
 python tools\analyze_standing_log.py standing.csv --mode balance
 ```
 
-The characterization firmware is built separately with PlatformIO:
+The copied RL controller with telemetry is built separately with PlatformIO.
+It is based on the external standing controller, but the external project is
+not modified:
+
+```powershell
+pio run -d firmware\alpha1s_balance_pio
+pio run -d firmware\alpha1s_balance_pio -t upload
+```
+
+After flashing, use `s` for active balance, then `v` to emit 20 Hz CSV
+telemetry and `x` to stop it. The telemetry includes IMU roll/pitch/rates and
+the 16 commanded targets; it does not claim to be measured joint position.
+Keep the robot tethered during the first run.
+
+The characterization firmware remains separate:
 
 ```powershell
 pio run -d firmware\alpha1s_characterization_pio

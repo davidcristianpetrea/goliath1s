@@ -1,0 +1,34 @@
+# RL controller telemetry
+
+`firmware\alpha1s_balance_pio` is a repository-local copy of the previously
+external `alpha1s_standing_pio` controller. The copy is intentional: the
+external workspace is not edited, while this repository can add measurement
+instrumentation and future controller changes under version control.
+
+## Safe first run
+
+Keep the robot tethered and have a physical way to cut power. With the robot
+upright and supported:
+
+1. Flash `alpha1s_balance_pio`.
+2. Open the monitor at 115200 baud.
+3. Send `s` and wait for the `ACTIVE` message.
+4. Send `v`.
+5. Record 30-60 seconds without pushing.
+6. Apply only light, repeatable pushes while keeping the tether.
+7. Send `x`, then `l` if the robot becomes unstable.
+
+Telemetry lines are CSV:
+
+```text
+time_s,mode,roll_deg,pitch_deg,gyro_roll_dps,gyro_pitch_dps,gyro_yaw_dps,cmd_1,...,cmd_16
+```
+
+`cmd_1` through `cmd_16` are the latest commanded target angles, not actual
+servo feedback. The `p` joint-query command is blocked while torque is active
+because UBT position queries briefly release the servo. Use the separate
+characterization firmware for position queries.
+
+Do not start policy retraining from one capture. First compare unloaded and
+loaded standing behavior, verify the sign and magnitude of the response, and
+then decide whether actuator modeling or controller changes are justified.
