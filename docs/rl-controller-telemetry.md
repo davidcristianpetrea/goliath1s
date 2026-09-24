@@ -29,6 +29,12 @@ servo feedback. The `p` joint-query command is blocked while torque is active
 because UBT position queries briefly release the servo. Use the separate
 characterization firmware for position queries.
 
+The current repository copy uses 25% more lower-body action authority than the
+original controller (`ACTION_SCALE` for the ten leg outputs). This is an
+intentional A/B calibration change based on the first loaded standing capture;
+the arm authority and policy weights are unchanged. Stop the test immediately
+with `l` if the increased response causes oscillation or unsafe motion.
+
 Do not start policy retraining from one capture. First compare unloaded and
 loaded standing behavior, verify the sign and magnitude of the response, and
 then decide whether actuator modeling or controller changes are justified.

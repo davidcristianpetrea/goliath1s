@@ -95,8 +95,8 @@ static const float ACTION_SIGNS[16] = {
 
 // Action authority per joint group (scaled for lively, reactive compliance)
 static const float ACTION_SCALE[16] = {
-    0.20f, 0.28f, 0.32f, 0.24f, 0.16f, // R-Leg: responsive hip & ankle compliance
-    0.20f, 0.28f, 0.32f, 0.24f, 0.16f, // L-Leg
+    0.25f, 0.35f, 0.40f, 0.30f, 0.20f, // R-Leg: calibrated +25% lower-body authority
+    0.25f, 0.35f, 0.40f, 0.30f, 0.20f, // L-Leg
     0.35f, 0.25f, 0.25f,               // R-Arm: counterbalancing swing
     0.35f, 0.25f, 0.25f                // L-Arm
 };
