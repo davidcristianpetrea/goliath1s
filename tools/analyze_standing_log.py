@@ -21,11 +21,16 @@ def parse_args() -> argparse.Namespace:
 
 
 def read_rows(path: Path) -> list[dict[str, float | str]]:
-    text = path.read_text(encoding="utf-8")
-    csv_text = "\n".join(
-        line for line in text.splitlines()
-        if line.strip() and not line.lstrip().startswith("#")
-    )
+    csv_lines = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("# time_s,"):
+            csv_lines.append(stripped[2:])
+        elif not line.lstrip().startswith("#"):
+            csv_lines.append(line)
+    csv_text = "\n".join(csv_lines)
     reader = csv.DictReader(io.StringIO(csv_text))
     required = {
         "time_s",
