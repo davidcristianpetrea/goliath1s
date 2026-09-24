@@ -512,9 +512,11 @@ void loop() {
                 for (uint8_t id = 1; id <= 16; id++) {
                     moveServo(id, FACTORY_T_POSE[id], 80);
                 }
-                printTelemetry(now_ms);
             }
         }
+
+        // Emit telemetry independently of the current robot mode.
+        printTelemetry(now_ms);
     }
 
     delay(2);
