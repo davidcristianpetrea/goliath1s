@@ -78,8 +78,8 @@ class Alpha1sBalanceEnv(gym.Env):
 
     # Calibrated action scale per joint group (radians):
     ACTION_SCALE = np.array([
-        0.15, 0.20, 0.25, 0.18, 0.12,  # Right leg
-        0.15, 0.20, 0.25, 0.18, 0.12,  # Left leg
+        0.25, 0.35, 0.40, 0.30, 0.20,  # Right leg: matches calibrated firmware
+        0.25, 0.35, 0.40, 0.30, 0.20,  # Left leg
         0.45, 0.35, 0.35,              # Right arm (shoulder pitch, shoulder roll, elbow)
         0.45, 0.35, 0.35,              # Left arm
     ], dtype=np.float32)
