@@ -56,3 +56,34 @@ The characterization firmware remains separate:
 pio run -d firmware\alpha1s_characterization_pio
 pio run -d firmware\alpha1s_characterization_pio -t upload
 ```
+
+## Standing training package
+
+Training code is separate from generated model artifacts:
+
+```text
+training\
+  ppo_alpha1s_balance.py
+  alpha1s_env.py
+models\
+  standing_balance\
+    alpha1s.xml
+    checkpoints\
+    runs\
+```
+
+On the server, install the existing Python dependencies (`torch`, `gymnasium`,
+`mujoco`, `numpy`, and `tensorboard`) and run a standing-only candidate job:
+
+```bash
+python3 training/ppo_alpha1s_balance.py \
+  --num-envs 36 \
+  --total-timesteps 100000000 \
+  --output-dir models/standing_balance
+```
+
+Checkpoints are written to
+`models/standing_balance/checkpoints/model_best.pt` and `model_latest.pt`.
+TensorBoard data is written under `models/standing_balance/runs`. This is not
+the walking command and a generated policy must pass contract validation and
+tethered hardware testing before flashing.
