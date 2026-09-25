@@ -87,3 +87,17 @@ Checkpoints are written to
 TensorBoard data is written under `models/standing_balance/runs`. This is not
 the walking command and a generated policy must pass contract validation and
 tethered hardware testing before flashing.
+
+## Trained checkpoint candidate
+
+The completed run has been exported and contract-checked without replacing
+the deployed policy. Build and test the isolated candidate project:
+
+```powershell
+pio run -d firmware\alpha1s_balance_candidate_pio
+pio run -d firmware\alpha1s_balance_candidate_pio -t upload
+```
+
+Follow `docs\trained-policy-validation.md`. Keep
+`firmware\alpha1s_balance_pio` as the rollback firmware until the candidate
+passes the same three-push test as `balance5.csv`.
