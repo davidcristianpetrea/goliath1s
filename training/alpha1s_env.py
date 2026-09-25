@@ -227,7 +227,10 @@ class Alpha1sBalanceEnv(gym.Env):
             mpu_mass      = 0.005                             # 5g MPU6050 Cubehead
             self.model.body_mass[self.torso_body_id] = 0.820 + battery_mass + circuits_mass + mpu_mass
             floor_geom_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_GEOM, "floor")
-            self.model.geom_friction[floor_geom_id, 0] = np.random.uniform(0.8, 1.3)
+            # The physical plastic feet slide on hard floors. Keep enough
+            # variation to avoid overfitting, but center below the old
+            # high-grip 0.8-1.3 range.
+            self.model.geom_friction[floor_geom_id, 0] = np.random.uniform(0.18, 0.45)
 
         # Settle simulation cleanly into default pose
         for _ in range(40):
@@ -279,6 +282,7 @@ class Alpha1sBalanceEnv(gym.Env):
         q_rel        = quat_mult(self.Q_NOM_INV, quat_world)
         roll, pitch, _ = quat_to_euler(q_rel[0], q_rel[1], q_rel[2], q_rel[3])
         torso_z      = self.data.qpos[2]
+        root_drift_sq = self.data.qpos[0] ** 2 + self.data.qpos[1] ** 2
         gyro_vec     = self.data.sensordata[self.sensor_gyro_adr : self.sensor_gyro_adr + 3]
         current_qpos = self.data.qpos[self.qpos_indices]
         joint_vels   = self.data.qvel[self.qvel_indices]
@@ -349,6 +353,9 @@ class Alpha1sBalanceEnv(gym.Env):
         # 7. Push Disturbance Rejection Bonus
         r_push = 0.50 * np.exp(-15.0 * tilt_sq) if is_disturbed else 0.0
 
+        # Discourage solving pushes by sliding the whole robot away.
+        r_drift = -8.0 * root_drift_sq
+
         # 8. Alive Bonus
         r_alive = 0.20
 
@@ -365,6 +372,7 @@ class Alpha1sBalanceEnv(gym.Env):
             r_angular            +   # Angular rate damping
             r_action             +   # Action minimization
             r_push                   # Disturbance recovery bonus
+            + r_drift                # Low-grip root-drift penalty
         )
 
         # Termination
@@ -379,6 +387,7 @@ class Alpha1sBalanceEnv(gym.Env):
 
         info = {
             "torso_z":       float(torso_z),
+            "root_drift_m": float(np.sqrt(root_drift_sq)),
             "roll_deg":      float(np.degrees(roll)),
             "pitch_deg":     float(np.degrees(pitch)),
             "tilt_sq":       float(tilt_sq),
