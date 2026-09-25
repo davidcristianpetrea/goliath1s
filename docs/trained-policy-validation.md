@@ -35,3 +35,20 @@ candidate passes the same standing and push-recovery metrics:
   result;
 - each directional push remains below approximately 10 degrees peak tilt;
 - no fall or sustained oscillation.
+
+## Candidate result
+
+`balance6.csv` passed the safety gate with the trained checkpoint:
+
+| Interval | Peak combined tilt |
+| --- | ---: |
+| Baseline before pushes | 3.25 deg |
+| Front push, ~30 s | 8.03 deg |
+| Left push, ~40 s | 6.40 deg |
+| Right push, ~50 s | 6.18 deg |
+
+The robot remained upright and did not show sustained oscillation. The
+previous calibrated firmware remains the preferred rollback/reference because
+its `balance5.csv` capture had a lower baseline peak (2.42 deg) and lower
+worst push peak (5.42 deg). The trained policy is therefore a safe candidate,
+but not yet a demonstrated improvement over the deployed baseline.
