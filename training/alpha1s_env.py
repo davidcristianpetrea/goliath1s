@@ -7,7 +7,7 @@ Features:
   - Zero standby sway: direct responsive action mapping + physical servo rate limiting
   - Steep Gaussian posture restoring force around NOMINAL_QPOS
   - 8-point contact foot flatness reward for flat, planted stance
-  - Achievable push perturbations (2.5 - 7.5 N, 100-200 ms) within dynamic tipping limits
+  - Directional push perturbations (2.5 - 8.0 N, 100-250 ms), with extra front/back coverage
   - Unhackable push resistance bonus strictly conditioned on active push disturbance
   - Calm-standing action minimization penalty ensuring motor silence at nominal stance
 """
@@ -266,15 +266,23 @@ class Alpha1sBalanceEnv(gym.Env):
             self.data.ctrl[self.actuator_ids] = self.current_ctrl
             mujoco.mj_step(self.model, self.data)
 
-        # Realistic push perturbations during training (1.5 - 5.0 N, 1-3 steps)
+        # Train against harder disturbances than the previous candidate. Front/back
+        # pushes receive extra coverage because the real robot's pitch recovery is
+        # weaker than its lateral recovery.
         if self.push_training and self.push_steps_remaining == 0:
-            if np.random.rand() < 0.020:  # ~1 push every 2.5 seconds, allows recovery settling
-                angle     = np.random.uniform(0, 2 * np.pi)
-                magnitude = np.random.uniform(1.5, 5.0)
+            if np.random.rand() < 0.020:  # ~1 push every 2.5 seconds
+                direction_class = np.random.choice(("pitch", "pitch", "roll", "diagonal"))
+                if direction_class == "pitch":
+                    angle = np.random.choice((0.0, np.pi)) + np.random.uniform(-0.20, 0.20)
+                elif direction_class == "roll":
+                    angle = np.random.choice((np.pi / 2, 3 * np.pi / 2)) + np.random.uniform(-0.20, 0.20)
+                else:
+                    angle = np.random.uniform(0, 2 * np.pi)
+                magnitude = np.random.uniform(2.5, 8.0)
                 self.apply_push(
                     force_x=np.cos(angle) * magnitude,
                     force_y=np.sin(angle) * magnitude,
-                    duration_steps=np.random.randint(1, 4),
+                    duration_steps=np.random.randint(2, 6),
                 )
 
         # Read state sensors
@@ -317,7 +325,10 @@ class Alpha1sBalanceEnv(gym.Env):
         # =========================================================================
         # 1. Upright & Standing Height
         if is_disturbed:
-            r_upright = np.exp(-15.0 * tilt_sq)
+            # Keep the learned response close to level during a push; the
+            # previous coefficient allowed large pitch excursions while still
+            # receiving most of the recovery bonus.
+            r_upright = np.exp(-25.0 * tilt_sq)
             r_height  = np.exp(-30.0 * ((torso_z - self.nominal_standing_height)**2))
         else:
             r_upright = np.exp(-20.0 * tilt_sq)

@@ -53,6 +53,12 @@ its `balance5.csv` capture had a lower baseline peak (2.42 deg) and lower
 worst push peak (5.42 deg). The trained policy is therefore a safe candidate,
 but not yet a demonstrated improvement over the deployed baseline.
 
+The low-grip candidate was subsequently tested as `balance7.csv`. Its overall
+combined peak was 11.51 deg; using the same approximate test timing, the
+front-push interval reached 11.51 deg and the later side interval reached
+7.53 deg. It remains an evaluation-only candidate and must not replace the
+calibrated firmware.
+
 ## Low-grip candidate
 
 The low-grip/root-drift training revision uses the imported checkpoint at
