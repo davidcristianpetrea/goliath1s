@@ -52,3 +52,25 @@ previous calibrated firmware remains the preferred rollback/reference because
 its `balance5.csv` capture had a lower baseline peak (2.42 deg) and lower
 worst push peak (5.42 deg). The trained policy is therefore a safe candidate,
 but not yet a demonstrated improvement over the deployed baseline.
+
+## Low-grip candidate
+
+The low-grip/root-drift training revision uses the imported checkpoint at
+`models/standing_balance/checkpoints/model_best.pt` and an isolated firmware
+project at `firmware/alpha1s_balance_lowgrip_candidate_pio`. Its header was
+exported and verified against the checkpoint without changing either the
+calibrated firmware or the earlier candidate.
+
+Build and flash this candidate only after installing PlatformIO on the
+controller computer:
+
+```powershell
+pio run -d firmware\alpha1s_balance_lowgrip_candidate_pio
+pio run -d firmware\alpha1s_balance_lowgrip_candidate_pio -t upload
+```
+
+Use the same tethered baseline and three-direction push test as `balance5.csv`.
+Keep the calibrated firmware available as the immediate rollback. Do not
+promote this candidate based on simulation alone; it must beat the calibrated
+baseline on drift, peak tilt, and recovery without a fall or sustained
+oscillation.
