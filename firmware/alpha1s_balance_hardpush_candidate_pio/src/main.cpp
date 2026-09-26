@@ -36,6 +36,13 @@
 #define CONTROL_FREQ_HZ 20
 #define CONTROL_PERIOD_MS (1000 / CONTROL_FREQ_HZ) // 50 ms
 
+// A push can briefly exceed the old 35-degree single-sample threshold while
+// the feet remain planted. Require sustained high tilt for recovery, but keep
+// an immediate extreme-tilt cutoff for a genuine fall.
+static const float SAFETY_TILT_TRIP_DEG = 45.0f;
+static const float SAFETY_TILT_HARD_DEG = 60.0f;
+static const uint32_t SAFETY_TILT_TRIP_MS = 300;
+
 // --- Factory Standing Pose (Natural Arms-Down) ---
 static const uint8_t FACTORY_STAND_DEG[17] = {
     0,
@@ -131,6 +138,7 @@ uint32_t last_loop_time_ms = 0;
 uint32_t ramp_start_ms = 0;
 uint32_t last_t_pose_refresh_ms = 0;
 uint32_t last_telemetry_ms = 0;
+uint32_t high_tilt_since_ms = 0;
 
 // --- Servo Communication ---
 void buildPacket(uint8_t* buf, uint8_t id, uint8_t cmd,
@@ -488,12 +496,30 @@ void loop() {
         // Update IMU
         updateIMU(dt);
 
-        // Fall Watchdog (>35 deg tilt in active balance cuts torque)
+        // Fall watchdog: tolerate a short recovery excursion, but cut torque
+        // on sustained high tilt or an unmistakable extreme tilt.
         float total_tilt = sqrtf(roll_rad * roll_rad + pitch_rad * pitch_rad) * (180.0f / PI);
-        if (current_mode == MODE_ACTIVE_BALANCE && total_tilt > 35.0f) {
-            Serial.printf("\n [SAFETY TRIP] Tilt exceeded 35 deg (%.1f deg)! Torque cut.\n", total_tilt);
-            current_mode = MODE_LIMP;
-            unlockAllServos();
+        if (current_mode == MODE_ACTIVE_BALANCE) {
+            if (total_tilt >= SAFETY_TILT_HARD_DEG) {
+                Serial.printf("\n [SAFETY TRIP] Extreme tilt %.1f deg! Torque cut.\n", total_tilt);
+                current_mode = MODE_LIMP;
+                unlockAllServos();
+                high_tilt_since_ms = 0;
+            } else if (total_tilt >= SAFETY_TILT_TRIP_DEG) {
+                if (high_tilt_since_ms == 0) {
+                    high_tilt_since_ms = now_ms;
+                } else if (now_ms - high_tilt_since_ms >= SAFETY_TILT_TRIP_MS) {
+                    Serial.printf("\n [SAFETY TRIP] Tilt held at %.1f deg for %lu ms! Torque cut.\n",
+                                  total_tilt, (unsigned long)(now_ms - high_tilt_since_ms));
+                    current_mode = MODE_LIMP;
+                    unlockAllServos();
+                    high_tilt_since_ms = 0;
+                }
+            } else {
+                high_tilt_since_ms = 0;
+            }
+        } else {
+            high_tilt_since_ms = 0;
         }
 
         // Mode State Machine

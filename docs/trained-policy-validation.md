@@ -98,3 +98,8 @@ pio run -d firmware\alpha1s_balance_hardpush_candidate_pio -t upload
 This remains an evaluation candidate. Use a tether and cutoff, start with
 `s`, capture telemetry with `v`, and stop with `l` if recovery is unsafe.
 Repeat the balance5 sequence, including baseline and front/left/right pushes.
+
+The hard-push candidate watchdog allows a short recovery excursion up to 45
+degrees, trips after 300 ms above that level, and trips immediately at 60
+degrees. This reduces nuisance trips without removing the extreme-tilt cutoff;
+test it only with a physical safety tether and a reachable power cutoff.
