@@ -80,3 +80,21 @@ Keep the calibrated firmware available as the immediate rollback. Do not
 promote this candidate based on simulation alone; it must beat the calibrated
 baseline on drift, peak tilt, and recovery without a fall or sustained
 oscillation.
+
+## Hard-push candidate
+
+The hard-push training run is stored under
+`models/standing_balance_hardpush/checkpoints/model_best.pt`. Its actor was
+verified as `56 -> 256 -> 256 -> 16` and exported to the isolated project
+`firmware/alpha1s_balance_hardpush_candidate_pio`.
+
+Build and upload from the controller computer:
+
+```powershell
+pio run -d firmware\alpha1s_balance_hardpush_candidate_pio
+pio run -d firmware\alpha1s_balance_hardpush_candidate_pio -t upload
+```
+
+This remains an evaluation candidate. Use a tether and cutoff, start with
+`s`, capture telemetry with `v`, and stop with `l` if recovery is unsafe.
+Repeat the balance5 sequence, including baseline and front/left/right pushes.
