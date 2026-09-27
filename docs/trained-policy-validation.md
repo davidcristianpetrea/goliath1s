@@ -103,3 +103,25 @@ The hard-push candidate watchdog allows a short recovery excursion up to 45
 degrees, trips after 300 ms above that level, and trips immediately at 60
 degrees. This reduces nuisance trips without removing the extreme-tilt cutoff;
 test it only with a physical safety tether and a reachable power cutoff.
+
+## Pitch-assist candidate
+
+The supported pitch test `balance_supported_pitch.csv` confirmed that the
+calibrated policy commands opposite corrective pitch patterns for forward and
+backward tilt, but the pitch targets moved only about 2-3 degrees. An isolated
+candidate at `firmware/alpha1s_balance_pitchassist_candidate_pio` increases
+only hip/knee/ankle pitch authority by approximately 30%; roll, arms, watchdog,
+policy weights, and the calibrated project are unchanged.
+
+Build and upload:
+
+```powershell
+pio run -d firmware\alpha1s_balance_pitchassist_candidate_pio
+pio run -d firmware\alpha1s_balance_pitchassist_candidate_pio -t upload
+```
+
+Use a tether. First run 20 seconds of quiet standing, then one supported
+forward lean and one supported backward lean. If both directions remain
+stable, repeat exactly two front pushes (light, then moderate, 10 seconds
+apart). Save telemetry as `balance_pitchassist.csv`. Stop with `l` or the
+power cutoff if the feet lift or tilt accelerates.
