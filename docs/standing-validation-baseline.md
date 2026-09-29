@@ -33,3 +33,15 @@ Any standing-only training run must preserve the deployed controller contract:
 Walking remains out of scope. A candidate policy must pass the same tethered
 three-push test and the policy/header contract check before it replaces the
 current firmware weights.
+
+## Mousepad grip comparison
+
+With the calibrated controller on a flat mousepad, the user reported no
+visible foot drift. Three progressively harder front pushes produced peaks of
+7.76, 5.76, and 8.43 degrees, with a 5.04 degree quiet baseline
+(`balance_mousepad_calibrated.csv`). This is materially better than the
+hard-floor front-push result in `balance9.csv` (9.79 and 13.98 degrees), so
+floor/foot traction is a major contributor to the observed tipping. The
+mousepad is suitable for diagnosis; a thin, securely attached rubber sole is
+recommended for a permanent repeatable surface, but is not required before
+the next comparison.
