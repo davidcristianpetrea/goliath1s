@@ -38,3 +38,22 @@ with `l` if the increased response causes oscillation or unsafe motion.
 Do not start policy retraining from one capture. First compare unloaded and
 loaded standing behavior, verify the sign and magnitude of the response, and
 then decide whether actuator modeling or controller changes are justified.
+
+## Instrumented action trace
+
+The isolated project `firmware\alpha1s_balance_instrumented_pio` preserves the
+calibrated policy and adds `raw_action_0..15`, `filtered_action_0..15`, and
+`delta_deg_0..15` columns. These show whether small corrections originate in
+the neural policy or in the output mapping.
+
+Build and upload it only for diagnosis:
+
+```powershell
+pio run -d firmware\alpha1s_balance_instrumented_pio
+pio run -d firmware\alpha1s_balance_instrumented_pio -t upload
+```
+
+Use the mousepad and a tether. Start `s`, wait 20 seconds, enter `v`, record
+20 seconds of quiet standing, then apply one light and one moderate front push
+10 seconds apart. Enter `x` and `l`, and save the output for analysis. This
+project is not a replacement for the calibrated firmware.
