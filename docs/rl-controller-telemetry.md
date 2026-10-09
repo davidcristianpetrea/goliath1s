@@ -57,3 +57,24 @@ Use the mousepad and a tether. Start `s`, wait 20 seconds, enter `v`, record
 20 seconds of quiet standing, then apply one light and one moderate front push
 10 seconds apart. Enter `x` and `l`, and save the output for analysis. This
 project is not a replacement for the calibrated firmware.
+
+## Bounded pitch-gain candidate
+
+The isolated project `firmware\alpha1s_balance_pitchgain15_candidate_pio`
+increases only the six pitch-joint action scales by 1.5x: IDs 8, 9, 10, 13,
+14, and 15. Roll, arms, the ±18 degree output clamp, and the safety watchdog
+are unchanged. This is a hardware A/B test, not a new trained policy.
+
+Build and upload:
+
+```powershell
+pio run -d firmware\alpha1s_balance_pitchgain15_candidate_pio
+pio run -d firmware\alpha1s_balance_pitchgain15_candidate_pio -t upload
+```
+
+Use the mousepad, tether, and reachable power cutoff. Start `s`, wait 20
+seconds, enter `v`, then apply one light front push at about 30 seconds and
+one moderate front push at about 40 seconds. Enter `x`, then `l`. Save the
+capture as `balance_pitchgain15_mousepad.csv`. Stop immediately with `l` if a
+foot lifts or tilt accelerates. Revert to `alpha1s_balance_pio` if the
+baseline sways or the candidate becomes unsafe.
