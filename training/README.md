@@ -12,3 +12,35 @@ cannot obtain push-recovery reward by sliding away. The measured target is
 approximately 1-3 cm drift for concentrated front pushes and 0.5-1 cm for
 side pushes. Use the run to produce a candidate for evaluation, not as
 permission to flash it directly.
+
+## Walking package
+
+Walking is isolated from standing in `alpha1s_walk_env.py` and
+`ppo_alpha1s_walk.py`. The walking environment uses a phase-conditioned
+reference gait with residual RL, command-conditioned forward/lateral/yaw
+motion, push disturbances, foot-clearance and slip penalties, and randomized
+tile/carpet/slight-slope terrain contact.
+
+The model and generated artifacts live under `models\walking`:
+
+```text
+models\
+  walking\
+    alpha1s.xml
+    checkpoints\
+    runs\
+```
+
+Run a short smoke training job first:
+
+```bash
+python3 training/ppo_alpha1s_walk.py \
+  --num-envs 36 \
+  --total-timesteps 5000000
+```
+
+Only after the smoke run is stable should the server run be expanded to
+`200000000` steps. Walking policies must first be evaluated in simulation
+across every terrain label and then tested on the physical robot with a
+tether; they must not replace `firmware\alpha1s_balance_pio` until a standing
+fallback and a stop command are implemented.

@@ -101,3 +101,18 @@ pio run -d firmware\alpha1s_balance_candidate_pio -t upload
 Follow `docs\trained-policy-validation.md`. Keep
 `firmware\alpha1s_balance_pio` as the rollback firmware until the candidate
 passes the same three-push test as `balance5.csv`.
+
+## Walking phase
+
+Standing is frozen around `firmware\alpha1s_balance_pio`; do not flash the
+failed gain or hard-push candidates. Walking is isolated in:
+
+```text
+training\alpha1s_walk_env.py
+training\ppo_alpha1s_walk.py
+models\walking\alpha1s.xml
+```
+
+The walking environment randomizes tile/carpet-like friction, contact
+compliance, and small floor slopes. Run the documented 5M-step smoke job
+before an overnight 200M-step run. See `docs\walking-roadmap.md`.
