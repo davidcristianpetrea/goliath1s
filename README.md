@@ -32,20 +32,21 @@ Both **standing push recovery** and **omnidirectional walking** run as **100% Pu
 
 ---
 
-## V5.1 Real-Hardware Engineering Highlights
+## V5.2 Real-Hardware Engineering Highlights
 
 1. **Collision-Free `40 ms` UBT-12HC Half-Duplex Bus Driver (`firmware/goliath1s_esp32/src/main.cpp`)**
    - UBT-12HC servos return a 1-byte `(0xAA + id)` ACK `~250–450 µs` after every `0x01` move command on the shared single-wire bus.
-   - Commands use **`40 ms` interpolation (`dur_units = 2`)** inside the `50 ms` (`20.0 Hz`) control tick so each move completes `10 ms` before the next packet arrives — achieving **`ack = 16/16`** (`~24.5 ms` full-body TX) even while all 16 servos are actively moving.
+   - Commands use **`40 ms` interpolation (`dur_units = 2`)** inside the `50 ms` (`20.0 Hz`) control tick so each move completes `10 ms` before the next packet arrives — verified on hardware at **`ack = 16/16`** (`~24.5 ms` full-body TX) even while all 16 servos are actively moving.
    - Drains the 10-byte TX echo and polls hardware UART FIFO completion (`uart_wait_tx_idle_polling`) with zero FreeRTOS tick stalls.
 
-2. **`< 1 ms` Internal-DRAM Pure-RL Inference (`policy_nn.h`)**
+2. **`< 1 ms` Internal-DRAM Pure-RL Inference (`policy_nn.h`) & `100 kHz` EMI-Hardened I2C**
    - Compact `69 → 128 → 64 → 16` (`18,256` weights, `~71.3 KB`) MLP copied into internal ESP32 DRAM on mode engage (`loadPolicyToDRAM`), eliminating SPI Flash cache thrashing.
-   - Measured on hardware: **`inf_ms = 0.94–0.95 ms`**, **`dt_ms = 50.00 ms`**.
+   - Measured on hardware: **`inf_ms = 0.93–0.95 ms`**, **`dt_ms = 50.00 ms`**.
+   - MPU-6050 runs at `100 kHz` I2C (`100 Hz` complementary filter) with automatic bus-recovery on transient EMI glitches, plus slew-rate-ramped walking commands and live `','`/`'.'` (`±1°`) ankle-pitch COM trim.
 
-3. **True Zero-Torque Mechanical Freeplay Sim & Matched V5.1 Stability Filter (`sim/actuator_model.py`, `sim/env_v5.py`)**
+3. **True Zero-Torque Mechanical Freeplay Sim & Zero-Lag Compliance Filter (`sim/actuator_model.py`, `sim/env_v5.py`)**
    - Models real Alpha 1S gear train slop (`±0.3°–2.0°` true zero-torque freeplay deadband per leg joint, underdamped `kv` down to `0.35×`, `16–44 ms` bus latency, `±2.5°` horn bias, `±22%` mass DR, `±1.5 cm` COM offset, `±3.5°` slopes, plastic/tile/carpet friction `0.22–1.35`, and tilting floor `geom_sameframe=0`).
-   - Identical **V5.1 stability filter** (`gyro LPF` + `softDeadzone` on roll/pitch + `action LPF`) runs in both MuJoCo and ESP32 C++ (`config/robot_spec.json` → `robot_contract.h`), completely eliminating gear-freeplay limit-cycle oscillation (`0.003°–0.023°` tilt std under `2.0°` severe freeplay at `kv=0.15×`) while preserving crisp push recovery and reactive walking.
+   - Identical **V5.2 zero-deadzone low-lag filter** (`action_lpf = 0.15`, `imu_dz = 0.0°`, `gyro_lpf = 0.20`) runs in both MuJoCo and ESP32 C++ (`config/robot_spec.json` → `robot_contract.h`), eliminating phase-lag oscillation (`0.00°` tilt std across `-1.5 cm` to `+1.0 cm` COM offsets under `2.0°` freeplay at `kv=0.15×`) while preserving immediate compliance from `1°` tilt upward.
 
 4. **Single-Source-of-Truth Sim-to-Real Contract (`tools/verify_sim2real_contract.py`)**
    - Verifies exact FLU IMU polarity, all 16 joint signs/limits, bilateral mirror involution (`< 1e-6`), `robot_contract.h` macro parity, and C-vs-PyTorch MLP float parity (`< 1e-5`).

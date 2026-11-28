@@ -5,11 +5,11 @@
       "terrain": "flat_good",
       "fell": false,
       "steps": 240,
-      "vf": -0.0,
+      "vf": 0.0,
       "vy": 0.0,
       "wz": 0.0,
       "max_clr_cm": 0.0,
-      "peak_tilt_deg": 4.19
+      "peak_tilt_deg": 2.07
     },
     {
       "name": "fwd_flat",
@@ -17,21 +17,21 @@
       "fell": false,
       "steps": 240,
       "vf": 0.053,
-      "vy": 0.0,
-      "wz": 0.001,
-      "max_clr_cm": 0.54,
-      "peak_tilt_deg": 6.91
+      "vy": -0.001,
+      "wz": 0.01,
+      "max_clr_cm": 0.51,
+      "peak_tilt_deg": 6.35
     },
     {
       "name": "fwd_fast_flat",
       "terrain": "flat_good",
       "fell": false,
       "steps": 240,
-      "vf": 0.074,
-      "vy": 0.0,
-      "wz": -0.005,
-      "max_clr_cm": 0.66,
-      "peak_tilt_deg": 7.67
+      "vf": 0.073,
+      "vy": 0.001,
+      "wz": -0.008,
+      "max_clr_cm": 0.61,
+      "peak_tilt_deg": 6.6
     },
     {
       "name": "fwd_plastic",
@@ -39,76 +39,76 @@
       "fell": false,
       "steps": 240,
       "vf": 0.053,
-      "vy": 0.0,
-      "wz": 0.009,
-      "max_clr_cm": 0.53,
-      "peak_tilt_deg": 6.84
+      "vy": -0.001,
+      "wz": -0.001,
+      "max_clr_cm": 0.5,
+      "peak_tilt_deg": 6.35
     },
     {
       "name": "fwd_tile",
       "terrain": "tile_low",
       "fell": false,
       "steps": 240,
-      "vf": 0.054,
-      "vy": -0.0,
-      "wz": 0.007,
-      "max_clr_cm": 0.55,
-      "peak_tilt_deg": 6.91
+      "vf": 0.053,
+      "vy": -0.001,
+      "wz": 0.0,
+      "max_clr_cm": 0.51,
+      "peak_tilt_deg": 6.37
     },
     {
       "name": "fwd_carpet",
       "terrain": "carpet",
       "fell": false,
       "steps": 240,
-      "vf": 0.051,
-      "vy": 0.001,
-      "wz": 0.007,
-      "max_clr_cm": 0.51,
-      "peak_tilt_deg": 6.83
+      "vf": 0.05,
+      "vy": 0.0,
+      "wz": 0.017,
+      "max_clr_cm": 0.5,
+      "peak_tilt_deg": 6.37
     },
     {
       "name": "fwd_slope_up",
       "terrain": "slope_fwd_p2",
       "fell": false,
       "steps": 240,
-      "vf": 0.056,
-      "vy": 0.001,
-      "wz": 0.001,
-      "max_clr_cm": 0.56,
-      "peak_tilt_deg": 5.75
+      "vf": 0.055,
+      "vy": 0.0,
+      "wz": 0.002,
+      "max_clr_cm": 0.53,
+      "peak_tilt_deg": 5.23
     },
     {
       "name": "fwd_slope_lat",
       "terrain": "slope_lat_p2",
       "fell": false,
       "steps": 240,
-      "vf": 0.053,
-      "vy": 0.007,
-      "wz": 0.016,
-      "max_clr_cm": 0.48,
-      "peak_tilt_deg": 8.11
+      "vf": 0.054,
+      "vy": 0.005,
+      "wz": 0.019,
+      "max_clr_cm": 0.46,
+      "peak_tilt_deg": 7.96
     },
     {
       "name": "bwd_flat",
       "terrain": "flat_good",
       "fell": false,
       "steps": 240,
-      "vf": -0.01,
+      "vf": -0.012,
       "vy": -0.0,
-      "wz": -0.014,
-      "max_clr_cm": 0.32,
-      "peak_tilt_deg": 6.81
+      "wz": -0.004,
+      "max_clr_cm": 0.33,
+      "peak_tilt_deg": 6.14
     },
     {
       "name": "lat_left",
       "terrain": "flat_good",
       "fell": false,
       "steps": 240,
-      "vf": 0.012,
-      "vy": 0.044,
-      "wz": -0.009,
-      "max_clr_cm": 0.97,
-      "peak_tilt_deg": 8.16
+      "vf": 0.01,
+      "vy": 0.05,
+      "wz": -0.015,
+      "max_clr_cm": 1.1,
+      "peak_tilt_deg": 6.16
     },
     {
       "name": "turn_left",
@@ -116,10 +116,10 @@
       "fell": false,
       "steps": 240,
       "vf": 0.022,
-      "vy": 0.004,
-      "wz": 0.184,
-      "max_clr_cm": 0.78,
-      "peak_tilt_deg": 7.62
+      "vy": 0.005,
+      "wz": 0.165,
+      "max_clr_cm": 0.73,
+      "peak_tilt_deg": 7.25
     },
     {
       "name": "fwd_push_4N",
@@ -127,22 +127,11 @@
       "fell": false,
       "steps": 240,
       "vf": 0.053,
-      "vy": 0.0,
-      "wz": -0.007,
-      "max_clr_cm": 0.61,
-      "peak_tilt_deg": 7.29
+      "vy": -0.002,
+      "wz": -0.01,
+      "max_clr_cm": 0.71,
+      "peak_tilt_deg": 7.32
     }
   ],
-  "stress": {
-    "NO-PUSH": {
-      "survived": 98,
-      "total": 100,
-      "mean_pk": 10.25
-    },
-    "MID-WALK-PUSHES": {
-      "survived": 69,
-      "total": 100,
-      "mean_pk": 23.3
-    }
-  }
+  "stress": {}
 }

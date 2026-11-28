@@ -36,7 +36,7 @@
 #define IMU_YAW_SIGN        (+1.0f)
 
 // --- Timing & Watchdog ---
-#define IMU_PERIOD_US       5000UL                                  // 200 Hz IMU filter
+#define IMU_PERIOD_US       10000UL                                 // 100 Hz IMU filter (EMI-hardened)
 #define CTRL_PERIOD_US      ((uint32_t)GOLIATH_CONTROL_PERIOD_MS * 1000UL) // 50,000 us = 20.0 Hz
 #define RAMP_DURATION_MS    600UL
 #define FALL_THRESH_RAD     0.65f                                   // ~37.2 deg
@@ -85,7 +85,12 @@ static float pitch_rad = 0.0f;
 static float cmd_vx = 0.0f;
 static float cmd_vy = 0.0f;
 static float cmd_wz = 0.0f;
+static float target_vx = 0.0f;
+static float target_vy = 0.0f;
+static float target_wz = 0.0f;
 static float walk_phase = 0.0f;
+static float ankle_pitch_trim_rad = 0.0f;
+static uint8_t i2c_err_streak = 0;
 
 // --- Observation Ring Buffers (oldest [0] -> newest [2], 69-dim V5) ---
 #define GOLIATH_HIST_LEN 3
@@ -213,8 +218,9 @@ static bool writeMPUReg(uint8_t reg, uint8_t val) {
 }
 
 static bool initMPU6050() {
-    Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, 400000);
-    Wire.setTimeOut(5);
+    Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, 100000);
+    Wire.setTimeOut(10);
+    i2c_err_streak = 0;
     delay(40);
     mpu_ok = false;
     Wire.beginTransmission(MPU_ADDR_PRIMARY);
@@ -310,7 +316,17 @@ static void tareIMU() {
 
 static void updateIMU(float dt) {
     float ax, ay, az, gx, gy, gz;
-    if (!readRawMPU(ax, ay, az, gx, gy, gz)) return;
+    if (!readRawMPU(ax, ay, az, gx, gy, gz)) {
+        i2c_err_streak++;
+        if (i2c_err_streak >= 5) {
+            Wire.end();
+            Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, 100000);
+            Wire.setTimeOut(10);
+            i2c_err_streak = 0;
+        }
+        return;
+    }
+    i2c_err_streak = 0;
 
     gyro_rad_s[0] = (gx * IMU_ROLL_SIGN) - gyro_offset[0];
     gyro_rad_s[1] = (gy * IMU_PITCH_SIGN) - gyro_offset[1];
@@ -418,6 +434,13 @@ static void dispatchQposTargets(const float q_rad[GOLIATH_NUM_JOINTS]) {
     sendPoseTargets(targets_17, GOLIATH_SERVO_INTERP_MS);
 }
 
+static inline float slewToward(float cur, float tgt, float max_step) {
+    float d = tgt - cur;
+    if (d > max_step) return cur + max_step;
+    if (d < -max_step) return cur - max_step;
+    return tgt;
+}
+
 static void stepStandingPolicy() {
     pushImuFrame(GOLIATH_STAND_IMU_DZ_RAD, GOLIATH_STAND_GYRO_LPF);
     buildObs69(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, obs_69);
@@ -428,11 +451,16 @@ static void stepStandingPolicy() {
         smoothed_action[i] = GOLIATH_STAND_ACTION_LPF * smoothed_action[i] + (1.0f - GOLIATH_STAND_ACTION_LPF) * raw_action[i];
         target_qpos[i] = V5_BASE_QPOS[i] + smoothed_action[i] * V5_ACTION_SCALE[i];
     }
+    target_qpos[3] -= ankle_pitch_trim_rad;
+    target_qpos[8] -= ankle_pitch_trim_rad;
     pushActionFrame(smoothed_action);
     dispatchQposTargets(target_qpos);
 }
 
 static void stepWalkingPolicy() {
+    cmd_vx = slewToward(cmd_vx, target_vx, 0.015f);
+    cmd_vy = slewToward(cmd_vy, target_vy, 0.010f);
+    cmd_wz = slewToward(cmd_wz, target_wz, 0.040f);
     float mag = hypotf(cmd_vx, cmd_vy) + 0.08f * fabsf(cmd_wz);
     float gate = (mag > 0.015f) ? 1.0f : 0.0f;
     float act_lpf = (gate > 0.5f) ? GOLIATH_WALK_ACTION_LPF : GOLIATH_STAND_ACTION_LPF;
@@ -450,6 +478,8 @@ static void stepWalkingPolicy() {
         smoothed_action[i] = act_lpf * smoothed_action[i] + (1.0f - act_lpf) * raw_action[i];
         target_qpos[i] = V5_BASE_QPOS[i] + smoothed_action[i] * V5_ACTION_SCALE[i];
     }
+    target_qpos[3] -= ankle_pitch_trim_rad;
+    target_qpos[8] -= ankle_pitch_trim_rad;
     if (gate > 0.5f) {
         float speed = hypotf(cmd_vx, cmd_vy);
         float frac = fminf(1.0f, fmaxf(0.0f, speed / 0.16f));
@@ -473,9 +503,8 @@ static void startStandRamp(RobotMode next_ramp_mode) {
     }
     ramp_start_ms = millis();
     fall_streak = 0;
-    cmd_vx = 0.0f;
-    cmd_vy = 0.0f;
-    cmd_wz = 0.0f;
+    cmd_vx = cmd_vy = cmd_wz = 0.0f;
+    target_vx = target_vy = target_wz = 0.0f;
     current_mode = next_ramp_mode;
 }
 
@@ -508,7 +537,7 @@ static void runGuidedSignCheck() {
 }
 
 static void printMenu() {
-    Serial.println("\n========= GOLIATH 1S (V5.1 <1ms DRAM PURE-RL 20 Hz + 40ms BUS) =========");
+    Serial.println("\n======= GOLIATH 1S (V5.2 <1ms DRAM PURE-RL 20 Hz + 40ms + 100kHz I2C) =======");
     Serial.println("  'l' -> Limp / Unlock all 16 servos immediately");
     Serial.println("  't' -> Strike and hold Factory T-Pose");
     Serial.println("  'm' -> Smooth 20 Hz bus-sweep self-test (verifies 40ms interp & ack=16/16)");
@@ -518,8 +547,9 @@ static void printMenu() {
     Serial.println("  's' -> Active Pure-RL Standing Balance + Push Recovery (69->128->64->16 DRAM)");
     Serial.println("  'g' -> Active Pure-RL Walking Mode at standstill (69->128->64->16 DRAM)");
     Serial.println("  'w'/'b'/'a'/'d'/'q'/'e'/'x' -> Walk cmds: Fwd/Back/Left/Right/TurnL/TurnR/Stop");
+    Serial.println("  ',' / '.' -> Live ankle pitch COM trim (-1 deg back / +1 deg fwd, +/-5 deg)");
     Serial.println("  'v' or 'u' -> Toggle 5 Hz CSV telemetry (dt_ms,inf_ms,tx_ms,ack,mode,r,p,dmax,cmd)");
-    Serial.println("============================================================================\n");
+    Serial.println("==================================================================================\n");
 }
 
 static void handleSerial() {
@@ -532,6 +562,7 @@ static void handleSerial() {
                 unlockAllServos();
                 current_mode = MODE_LIMP;
                 cmd_vx = cmd_vy = cmd_wz = 0.0f;
+                target_vx = target_vy = target_wz = 0.0f;
                 Serial.println("[MODE] LIMP (servos unlocked)");
                 break;
 
@@ -560,38 +591,48 @@ static void handleSerial() {
                 break;
 
             case 'w': case 'W':
-                if (current_mode == MODE_ACTIVE_WALK) { cmd_vx = 0.12f; cmd_vy = 0.0f; cmd_wz = 0.0f; Serial.println("[CMD] Walk Forward (+0.12 m/s)"); }
+                if (current_mode == MODE_ACTIVE_WALK) { target_vx = 0.12f; target_vy = 0.0f; target_wz = 0.0f; Serial.println("[CMD] Walk Forward (+0.12 m/s, ramped)"); }
                 else Serial.println("[INFO] Press 'g' first to enter Active Walking mode.");
                 break;
 
             case 'b': case 'B':
-                if (current_mode == MODE_ACTIVE_WALK) { cmd_vx = -0.08f; cmd_vy = 0.0f; cmd_wz = 0.0f; Serial.println("[CMD] Walk Backward (-0.08 m/s)"); }
+                if (current_mode == MODE_ACTIVE_WALK) { target_vx = -0.08f; target_vy = 0.0f; target_wz = 0.0f; Serial.println("[CMD] Walk Backward (-0.08 m/s, ramped)"); }
                 else Serial.println("[INFO] Press 'g' first to enter Active Walking mode.");
                 break;
 
             case 'a': case 'A':
-                if (current_mode == MODE_ACTIVE_WALK) { cmd_vx = 0.0f; cmd_vy = 0.05f; cmd_wz = 0.0f; Serial.println("[CMD] Strafe Left (+0.05 m/s)"); }
+                if (current_mode == MODE_ACTIVE_WALK) { target_vx = 0.0f; target_vy = 0.05f; target_wz = 0.0f; Serial.println("[CMD] Strafe Left (+0.05 m/s, ramped)"); }
                 else Serial.println("[INFO] Press 'g' first to enter Active Walking mode.");
                 break;
 
             case 'd': case 'D':
-                if (current_mode == MODE_ACTIVE_WALK) { cmd_vx = 0.0f; cmd_vy = -0.05f; cmd_wz = 0.0f; Serial.println("[CMD] Strafe Right (-0.05 m/s)"); }
+                if (current_mode == MODE_ACTIVE_WALK) { target_vx = 0.0f; target_vy = -0.05f; target_wz = 0.0f; Serial.println("[CMD] Strafe Right (-0.05 m/s, ramped)"); }
                 else Serial.println("[INFO] Press 'g' first to enter Active Walking mode.");
                 break;
 
             case 'q': case 'Q':
-                if (current_mode == MODE_ACTIVE_WALK) { cmd_vx = 0.03f; cmd_vy = 0.0f; cmd_wz = 0.28f; Serial.println("[CMD] Turn Left (+0.28 rad/s)"); }
+                if (current_mode == MODE_ACTIVE_WALK) { target_vx = 0.03f; target_vy = 0.0f; target_wz = 0.28f; Serial.println("[CMD] Turn Left (+0.28 rad/s, ramped)"); }
                 else Serial.println("[INFO] Press 'g' first to enter Active Walking mode.");
                 break;
 
             case 'e': case 'E':
-                if (current_mode == MODE_ACTIVE_WALK) { cmd_vx = 0.03f; cmd_vy = 0.0f; cmd_wz = -0.28f; Serial.println("[CMD] Turn Right (-0.28 rad/s)"); }
+                if (current_mode == MODE_ACTIVE_WALK) { target_vx = 0.03f; target_vy = 0.0f; target_wz = -0.28f; Serial.println("[CMD] Turn Right (-0.28 rad/s, ramped)"); }
                 else Serial.println("[INFO] Press 'g' first to enter Active Walking mode.");
                 break;
 
             case 'x': case 'X':
-                cmd_vx = 0.0f; cmd_vy = 0.0f; cmd_wz = 0.0f;
-                Serial.println("[CMD] Walk Standstill (0, 0, 0)");
+                target_vx = 0.0f; target_vy = 0.0f; target_wz = 0.0f;
+                Serial.println("[CMD] Walk Standstill (0, 0, 0, ramped)");
+                break;
+
+            case ',':
+                ankle_pitch_trim_rad = constrain(ankle_pitch_trim_rad - (PI / 180.0f), -0.0873f, 0.0873f);
+                Serial.printf("[TRIM] Forward lean trim = %+.1f deg\n", ankle_pitch_trim_rad * 180.0f / PI);
+                break;
+
+            case '.':
+                ankle_pitch_trim_rad = constrain(ankle_pitch_trim_rad + (PI / 180.0f), -0.0873f, 0.0873f);
+                Serial.printf("[TRIM] Forward lean trim = %+.1f deg\n", ankle_pitch_trim_rad * 180.0f / PI);
                 break;
 
             case 'z': case 'Z':
@@ -738,6 +779,7 @@ void loop() {
                     unlockAllServos();
                     current_mode = MODE_LIMP;
                     cmd_vx = cmd_vy = cmd_wz = 0.0f;
+                    target_vx = target_vy = target_wz = 0.0f;
                     Serial.printf("\n[WATCHDOG] Fall detected (roll=%.1f, pitch=%.1f deg) -> LIMP\n",
                                   roll_rad * 180.0f / PI, pitch_rad * 180.0f / PI);
                     return;
