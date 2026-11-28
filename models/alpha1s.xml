@@ -1,0 +1,93 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="alpha1s_biped">
+  <compiler angle="radian" meshdir="meshes/stl" />
+
+  <worldbody>
+    <geom name="floor" type="plane" size="10 10 0.1" material="grid_mat" /><light directional="true" diffuse=".8 .8 .8" specular=".2 .2 .2" pos="0 -1 3" dir="0 0.3 -1" /><body name="body" pos="0 0 0.255"><freejoint name="root" /><inertial pos="-0.00002 -0.02080 -0.04084" mass="0.945" diaginertia="0.00572 0.00451 0.00282" /><site name="imu_site" pos="0.0 -0.0278 -0.0600" quat="0.0 0.707107 0.707107 0.0" size="0.015" rgba="1 0 0 0.8" /><geom name="collision_torso_frame" size="0.0450 0.0280 0.0500" pos="0.0 -0.0280 0.0000" type="box" material="limb_mat" /><geom name="visual_left_shoulder_mount" type="box" size="0.012 0.015 0.018" pos="0.048 -0.020 -0.018" contype="0" conaffinity="0" material="limb_mat" /><geom name="visual_right_shoulder_mount" type="box" size="0.012 0.015 0.018" pos="-0.048 -0.020 -0.018" contype="0" conaffinity="0" material="limb_mat" />
+
+    <body name="lefthand3link" pos="0.05524 -0.01978 -0.01767" quat="0.499998 -0.5 -0.500002 0.5">
+      <inertial pos="5e-05 -0.00018 -0.00821" mass="0.045" diaginertia="1e-05 1e-05 1e-05" />
+      <joint name="lefthand3_joint" range="-1.5708 1.5708" />
+      <geom name="collision_lefthand3link" size="0.019665 0.013145 0.0169" pos="5e-05 -0.00018 -0.01219" type="box" material="limb_mat" />
+      <body name="lefthand2link" pos="-0.01921 -2e-05 -0.01806" quat="0.707105 0 0.707108 0">
+        <inertial pos="0.01751 -0.00558 0.01924" quat="0.707107 0.707107 0 0" mass="0.045" diaginertia="4e-05 4e-05 1e-05" />
+        <joint name="lefthand2_joint" range="0 3.14159" />
+        <geom name="collision_lefthand2link" size="0.015 0.044735 0.02319" pos="0.00561 -0.02474 0.01921" type="box" material="limb_mat" />
+        <body name="lefthand1link" pos="-0.00034 -0.06837 0">
+          <inertial pos="0.00262 -0.04273 0.02" quat="0.707107 0.707107 0 0" mass="0.035" diaginertia="4e-05 4e-05 1e-05" />
+          <joint name="lefthand1_joint" range="-1.5708 1.5708" />
+          <geom name="collision_lefthand1link" size="0.015 0.052395 0.02643" pos="0.00344 -0.03206 0.02" type="box" material="limb_mat" />
+        </body>
+      </body>
+    </body>
+    <body name="rightleg5link" pos="-0.02933 -0.05018 0.06159" quat="0.707105 -0.707108 0 0">
+      <inertial pos="0.00168 -0.03312 0.02029" quat="0.707107 0.707107 0 0" mass="0.05" diaginertia="3e-05 3e-05 1e-05" />
+      <joint name="rightleg5_joint" range="-0.69813 1.74533" axis="0 0 -1" />
+      <geom name="collision_rightleg5link" size="0.020165 0.03376 0.019665" pos="-7e-05 -0.02291 0.02067" type="box" material="servo_mat" />
+      <body name="rightleg4link" pos="0.0201 -0.04582 0.0201" quat="0.707105 0 -0.707108 0">
+        <inertial pos="0.01979 -0.03032 0.0267" quat="0.707107 0.707107 0 0" mass="0.055" diaginertia="4e-05 4e-05 2e-05" />
+        <joint name="rightleg4_joint" range="-1.13446 1.98968" axis="0 0 -1" />
+        <geom name="collision_rightleg4link" size="0.0277 0.03903 0.02175" pos="0.01276 -0.02244 0.02207" type="box" material="limb_mat" />
+        <body name="rightleg3link" pos="0.00031 -0.04698 0.00179">
+          <inertial pos="0.0009 -0.03415 0.03143" quat="0.707107 0.707107 0 0" mass="0.055" diaginertia="5e-05 5e-05 2e-05" />
+          <joint name="rightleg3_joint" range="-0.61087 1.8326" axis="0 0 -1" />
+          <geom name="collision_rightleg3link" size="0.020345 0.045885 0.022725" pos="-0.00055 -0.02975 0.02373" type="box" material="servo_mat" />
+          <body name="rightleg2link" pos="0 -0.05921 0.00122">
+            <inertial pos="-0.00054 -0.01372 0.02106" quat="0.707107 0.707107 0 0" mass="0.055" diaginertia="3e-05 2e-05 1e-05" />
+            <joint name="rightleg2_joint" range="-1.5708 1.74533" axis="0 0 -1" />
+            <geom name="collision_rightleg2link" size="0.01426 0.029235 0.022915" pos="-0.00127 -0.01838 0.02182" type="box" material="limb_mat" />
+            <body name="rightleg1link" pos="-0.02096 -0.03553 0.01045" quat="0.707105 0 0.707108 0">
+              <inertial pos="-0.02051 -0.01302 0.02023" quat="0.707107 0 0 0.707107" mass="0.05" diaginertia="8e-05 5e-05 3e-05" />
+              <joint name="rightleg1_joint" range="-1.5708 0.29671" axis="0 0 -1" />
+              <geom name="collision_rightleg1link" size="0.039895 0.017505 0.05455" pos="-0.02193 -0.00606 0.02146" type="box" material="foot_mat" />
+</body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="leftleg5link" pos="0.02933 -0.05018 0.06159" quat="0.707105 -0.707108 0 0">
+      <inertial pos="-0.00168 -0.03312 0.02029" quat="0.707107 0.707107 0 0" mass="0.05" diaginertia="3e-05 3e-05 1e-05" />
+      <joint name="lefttleg5_joint" range="-0.69813 1.74533" />
+      <geom name="collision_leftleg5link" size="0.020165 0.03376 0.019665" pos="7e-05 -0.02291 0.02067" type="box" material="servo_mat" />
+      <body name="leftleg4link" pos="-0.0201 -0.04582 0.0201" quat="0.707105 0 0.707108 0">
+        <inertial pos="-0.01979 -0.03032 0.0267" quat="0.707107 0.707107 0 0" mass="0.055" diaginertia="4e-05 4e-05 2e-05" />
+        <joint name="lefttleg4_joint" range="-1.13446 1.98968" />
+        <geom name="collision_leftleg4link" size="0.0277 0.03903 0.02175" pos="-0.01276 -0.02244 0.02207" type="box" material="limb_mat" />
+        <body name="leftleg3link" pos="-0.00031 -0.04698 0.00179">
+          <inertial pos="-0.0009 -0.03415 0.03143" quat="0.707107 0.707107 0 0" mass="0.055" diaginertia="5e-05 5e-05 2e-05" />
+          <joint name="lefttleg3_joint" range="-0.61087 1.8326" />
+          <geom name="collision_leftleg3link" size="0.020345 0.045885 0.022725" pos="0.00055 -0.02975 0.02373" type="box" material="servo_mat" />
+          <body name="leftleg2link" pos="0 -0.05921 0.00122">
+            <inertial pos="0.00054 -0.01372 0.02106" quat="0.707107 0.707107 0 0" mass="0.055" diaginertia="3e-05 2e-05 1e-05" />
+            <joint name="lefttleg2_joint" range="-1.5708 1.74533" />
+            <geom name="collision_leftleg2link" size="0.01426 0.029235 0.022915" pos="0.00127 -0.01838 0.02182" type="box" material="limb_mat" />
+            <body name="leftleg1link" pos="0.02096 -0.03553 0.01045" quat="0.707105 0 -0.707108 0">
+              <inertial pos="0.02051 -0.01302 0.02023" quat="0.707107 0 0 0.707107" mass="0.05" diaginertia="8e-05 5e-05 3e-05" />
+              <joint name="lefttleg1_joint" range="-1.5708 0.29671" />
+              <geom name="collision_leftleg1link" size="0.039895 0.017505 0.05455" pos="0.02193 -0.00606 0.02146" type="box" material="foot_mat" />
+</body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="righthand3link" pos="-0.05538 -0.01978 -0.01767" quat="0.499998 -0.5 0.500002 -0.5">
+      <inertial pos="-5e-05 -0.00018 -0.00807" mass="0.045" diaginertia="1e-05 1e-05 1e-05" />
+      <joint name="righthand3_joint" range="-1.5708 1.5708" axis="0 0 -1" />
+      <geom name="collision_righthand3link" size="0.019665 0.013145 0.0169" pos="-5e-05 -0.00018 -0.01204" type="box" material="limb_mat" />
+      <body name="righthand2link" pos="0.01921 0 -0.01799" quat="0.707105 0 -0.707108 0">
+        <inertial pos="-0.01744 -0.0056 0.01924" quat="0.707107 0.707107 0 0" mass="0.045" diaginertia="4e-05 4e-05 1e-05" />
+        <joint name="righthand2_joint" range="0 3.14159" axis="0 0 -1" />
+        <geom name="collision_righthand2link" size="0.015 0.044735 0.02319" pos="-0.00554 -0.02476 0.01921" type="box" material="limb_mat" />
+        <body name="righthand1link" pos="0.00012 -0.06838 0">
+          <inertial pos="-0.00262 -0.04273 0.02" quat="0.707107 0.707107 0 0" mass="0.035" diaginertia="4e-05 4e-05 1e-05" />
+          <joint name="righthand1_joint" range="-1.5708 1.5708" axis="0 0 -1" />
+          <geom name="collision_righthand1link" size="0.015 0.052395 0.02643" pos="-0.00344 -0.03206 0.02" type="box" material="limb_mat" />
+        </body>
+      </body>
+    </body>
+  <geom name="geom_cube1_battery" type="box" size="0.0432 0.0154 0.0326" pos="0.0 0.0154 -0.0028" material="battery_mat" /><geom name="geom_cube2_rpi" type="box" size="0.0464 0.0232 0.0348" pos="0.0 -0.0789 0.0004" material="rpi_mat" /><geom name="geom_cubehead" type="box" size="0.0280 0.0246 0.0240" pos="0.0 -0.0278 -0.0600" rgba="1.0 0.2 0.1 1.0" /></body></worldbody>
+  <contact>
+    <exclude body1="rightleg3link" body2="rightleg1link" />
+    <exclude body1="leftleg3link" body2="leftleg1link" />
+  </contact>
+<option timestep="0.002" iterations="50" solver="Newton" gravity="0 0 -9.81"><flag speculative="enable" /></option><asset><texture name="grid" type="2d" builtin="checker" width="512" height="512" rgb1=".7 .75 .8" rgb2=".85 .88 .9" /><material name="grid_mat" texture="grid" texrepeat="4 4" reflectance="0.1" /><material name="body_mat" rgba="0.25 0.3 0.35 1.0" specular="0.5" shininess="0.5" /><material name="battery_mat" rgba="0.9 0.4 0.1 1.0" /><material name="rpi_mat" rgba="0.15 0.7 0.3 1.0" /><material name="servo_mat" rgba="0.15 0.15 0.18 1.0" /><material name="limb_mat" rgba="0.75 0.78 0.82 1.0" /><material name="foot_mat" rgba="0.1 0.1 0.12 1.0" /></asset><default><geom solref="0.004 1" solimp="0.9 0.95 0.001" friction="1.1 0.005 0.0001" condim="4" /><joint damping="0.08" armature="0.002" /></default><actuator><position name="act_rightleg5" joint="rightleg5_joint" kp="15.0" kv="1.0" ctrllimited="true" ctrlrange="-0.6980 1.7450" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_rightleg4" joint="rightleg4_joint" kp="15.0" kv="1.0" ctrllimited="true" ctrlrange="-1.1340 1.9900" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_rightleg3" joint="rightleg3_joint" kp="15.0" kv="1.0" ctrllimited="true" ctrlrange="-0.6110 1.8330" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_rightleg2" joint="rightleg2_joint" kp="15.0" kv="1.0" ctrllimited="true" ctrlrange="-1.5710 1.7450" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_rightleg1" joint="rightleg1_joint" kp="15.0" kv="1.0" ctrllimited="true" ctrlrange="-1.5710 0.2970" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_lefttleg5" joint="lefttleg5_joint" kp="15.0" kv="1.0" ctrllimited="true" ctrlrange="-0.6980 1.7450" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_lefttleg4" joint="lefttleg4_joint" kp="15.0" kv="1.0" ctrllimited="true" ctrlrange="-1.1340 1.9900" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_lefttleg3" joint="lefttleg3_joint" kp="15.0" kv="1.0" ctrllimited="true" ctrlrange="-0.6110 1.8330" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_lefttleg2" joint="lefttleg2_joint" kp="15.0" kv="1.0" ctrllimited="true" ctrlrange="-1.5710 1.7450" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_lefttleg1" joint="lefttleg1_joint" kp="15.0" kv="1.0" ctrllimited="true" ctrlrange="-1.5710 0.2970" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_lefthand3" joint="lefthand3_joint" kp="7.0" kv="0.5" ctrllimited="true" ctrlrange="-1.5710 1.5710" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_lefthand2" joint="lefthand2_joint" kp="7.0" kv="0.5" ctrllimited="true" ctrlrange="0.0000 3.1420" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_lefthand1" joint="lefthand1_joint" kp="7.0" kv="0.5" ctrllimited="true" ctrlrange="-1.5710 1.5710" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_righthand3" joint="righthand3_joint" kp="7.0" kv="0.5" ctrllimited="true" ctrlrange="-1.5710 1.5710" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_righthand2" joint="righthand2_joint" kp="7.0" kv="0.5" ctrllimited="true" ctrlrange="0.0000 3.1420" forcelimited="true" forcerange="-1.18 1.18" /><position name="act_righthand1" joint="righthand1_joint" kp="7.0" kv="0.5" ctrllimited="true" ctrlrange="-1.5710 1.5710" forcelimited="true" forcerange="-1.18 1.18" /></actuator><sensor><framequat name="imu_quat" objtype="site" objname="imu_site" /><gyro name="imu_gyro" site="imu_site" /><accelerometer name="imu_accel" site="imu_site" /></sensor></mujoco>

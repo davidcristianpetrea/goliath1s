@@ -1,0 +1,208 @@
+{
+  "tests": [
+    {
+      "name": "calm_plastic",
+      "terrain": "plastic_low",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 1.84,
+      "end_tilt_deg": 1.84,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 4.0,
+      "max_clr_cm": 0.0
+    },
+    {
+      "name": "calm_mousepad",
+      "terrain": "flat_good",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 1.84,
+      "end_tilt_deg": 1.84,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 4.0,
+      "max_clr_cm": 0.0
+    },
+    {
+      "name": "tiltboard_fwd_8deg",
+      "terrain": "flat_good",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 6.58,
+      "end_tilt_deg": 6.06,
+      "calm_delta_deg": 3.34,
+      "calm_jit_deg": 0.29,
+      "push_react_deg": 5.0,
+      "max_clr_cm": 0.0
+    },
+    {
+      "name": "tiltboard_lat_8deg",
+      "terrain": "flat_good",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 7.92,
+      "end_tilt_deg": 7.68,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 6.0,
+      "max_clr_cm": 0.01
+    },
+    {
+      "name": "handtip_fwd_1.8N_1s",
+      "terrain": "flat_good",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 4.68,
+      "end_tilt_deg": 4.52,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 4.0,
+      "max_clr_cm": 0.0
+    },
+    {
+      "name": "handtip_back_1.8N_1s",
+      "terrain": "flat_good",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 6.32,
+      "end_tilt_deg": 3.15,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 6.0,
+      "max_clr_cm": 0.03
+    },
+    {
+      "name": "handtip_left_2.4N_1s",
+      "terrain": "flat_good",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 1.89,
+      "end_tilt_deg": 1.84,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 4.0,
+      "max_clr_cm": 0.04
+    },
+    {
+      "name": "handtip_right_2.4N_1s",
+      "terrain": "flat_good",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 1.89,
+      "end_tilt_deg": 1.84,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 4.0,
+      "max_clr_cm": 0.04
+    },
+    {
+      "name": "front_4.5N_plastic",
+      "terrain": "plastic_low",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 9.01,
+      "end_tilt_deg": 4.36,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 11.0,
+      "max_clr_cm": 0.62
+    },
+    {
+      "name": "back_4N_plastic",
+      "terrain": "plastic_low",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 5.64,
+      "end_tilt_deg": 0.62,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 7.0,
+      "max_clr_cm": 0.43
+    },
+    {
+      "name": "left_6N_plastic",
+      "terrain": "plastic_low",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 6.33,
+      "end_tilt_deg": 4.79,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 6.0,
+      "max_clr_cm": 1.02
+    },
+    {
+      "name": "front_5N_mp",
+      "terrain": "flat_good",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 13.06,
+      "end_tilt_deg": 2.69,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 14.0,
+      "max_clr_cm": 1.24
+    },
+    {
+      "name": "back_4.5N_mp",
+      "terrain": "flat_good",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 8.93,
+      "end_tilt_deg": 4.71,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 10.0,
+      "max_clr_cm": 1.0
+    },
+    {
+      "name": "left_7.5N_mp",
+      "terrain": "flat_good",
+      "fell": true,
+      "steps": 61,
+      "peak_tilt_deg": 47.98,
+      "end_tilt_deg": 90.0,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 36.0,
+      "max_clr_cm": 8.86
+    },
+    {
+      "name": "slap_8N_50ms_mp",
+      "terrain": "flat_good",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 6.13,
+      "end_tilt_deg": 4.8,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 8.0,
+      "max_clr_cm": 0.11
+    },
+    {
+      "name": "kick_038_fwd",
+      "terrain": "flat_good",
+      "fell": false,
+      "steps": 240,
+      "peak_tilt_deg": 9.2,
+      "end_tilt_deg": 4.71,
+      "calm_delta_deg": 3.4,
+      "calm_jit_deg": 0.21,
+      "push_react_deg": 10.0,
+      "max_clr_cm": 1.12
+    }
+  ],
+  "stress": {
+    "NO-PUSH": {
+      "survived": 100,
+      "total": 100,
+      "mean_pk": 5.53
+    },
+    "REALISTIC-PUSHES": {
+      "survived": 52,
+      "total": 100,
+      "mean_pk": 28.88
+    }
+  }
+}
